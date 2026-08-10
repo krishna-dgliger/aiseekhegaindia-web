@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  # Leave publish empty — @netlify/plugin-nextjs handles Next.js output.
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"
