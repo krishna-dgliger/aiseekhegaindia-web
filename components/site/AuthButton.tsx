@@ -10,6 +10,17 @@ import {
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
+async function loadUserWithRetry(retries: number): Promise<AuthUser | null> {
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    const user = await fetchCurrentUser();
+    if (user) return user;
+    if (attempt < retries) {
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  return null;
+}
+
 export function AuthButton() {
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -19,8 +30,20 @@ export function AuthButton() {
     let cancelled = false;
 
     async function loadSession() {
+      const params = new URLSearchParams(window.location.search);
+      const authFlag = params.get('auth');
+      const justLoggedIn = authFlag === 'success';
+
+      if (params.has('auth')) {
+        params.delete('auth');
+        const next = params.toString();
+        const path = `${window.location.pathname}${next ? `?${next}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', path);
+      }
+
       try {
-        const current = await fetchCurrentUser();
+        // After Google redirect, retry — Render may be cold-starting.
+        const current = await loadUserWithRetry(justLoggedIn ? 4 : 0);
         if (cancelled) return;
         setUser(current);
         setStatus(current ? 'signedIn' : 'signedOut');
@@ -33,14 +56,6 @@ export function AuthButton() {
 
     void loadSession();
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('auth')) {
-      params.delete('auth');
-      const next = params.toString();
-      const path = `${window.location.pathname}${next ? `?${next}` : ''}${window.location.hash}`;
-      window.history.replaceState({}, '', path);
-    }
-
     return () => {
       cancelled = true;
     };
@@ -50,20 +65,17 @@ export function AuthButton() {
     setBusy(true);
     try {
       await logout();
+    } finally {
       setUser(null);
       setStatus('signedOut');
-    } finally {
       setBusy(false);
     }
   }
 
   if (status === 'loading') {
     return (
-      <span
-        className="inline-flex h-8 min-w-[5.5rem] items-center justify-center rounded-md border border-[var(--line)] px-3 text-xs text-[var(--muted)]"
-        aria-hidden
-      >
-        …
+      <span className="inline-flex h-8 items-center rounded-md border border-[var(--line)] px-3 text-xs text-[var(--muted)]">
+        Checking…
       </span>
     );
   }

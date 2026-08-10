@@ -13,13 +13,25 @@ export type AuthUser = {
   pictureUrl: string | null;
 };
 
-export async function fetchCurrentUser(): Promise<AuthUser | null> {
-  const res = await fetch(`${getApiBaseUrl()}/api/me`, {
-    credentials: 'include',
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { user?: AuthUser };
-  return data.user ?? null;
+export async function fetchCurrentUser(
+  timeoutMs = 12_000,
+): Promise<AuthUser | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/me`, {
+      credentials: 'include',
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { user?: AuthUser };
+    return data.user ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function startGoogleLogin(): void {
@@ -27,8 +39,15 @@ export function startGoogleLogin(): void {
 }
 
 export async function logout(): Promise<void> {
-  await fetch(`${getApiBaseUrl()}/auth/logout`, {
-    method: 'POST',
-    credentials: 'include',
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12_000);
+  try {
+    await fetch(`${getApiBaseUrl()}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
