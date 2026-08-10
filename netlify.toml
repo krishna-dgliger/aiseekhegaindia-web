@@ -1,6 +1,6 @@
 [build]
   command = "npm run build"
-  # Leave publish empty — @netlify/plugin-nextjs handles Next.js output.
+  publish = ".next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
