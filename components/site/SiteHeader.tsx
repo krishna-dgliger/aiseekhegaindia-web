@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AuthButton } from '@/components/site/AuthButton';
 import { siteConfig } from '@/lib/site-config';
 
 const nav = [
@@ -43,6 +44,7 @@ export function SiteHeader() {
           >
             GitHub
           </Link>
+          <AuthButton />
         </nav>
       </div>
     </header>
