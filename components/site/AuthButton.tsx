@@ -15,7 +15,7 @@ async function loadUserWithRetry(retries: number): Promise<AuthUser | null> {
     const user = await fetchCurrentUser();
     if (user) return user;
     if (attempt < retries) {
-      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
     }
   }
   return null;
@@ -31,8 +31,7 @@ export function AuthButton() {
 
     async function loadSession() {
       const params = new URLSearchParams(window.location.search);
-      const authFlag = params.get('auth');
-      const justLoggedIn = authFlag === 'success';
+      const justLoggedIn = params.get('auth') === 'success';
 
       if (params.has('auth')) {
         params.delete('auth');
@@ -41,17 +40,10 @@ export function AuthButton() {
         window.history.replaceState({}, '', path);
       }
 
-      try {
-        // After Google redirect, retry — Render may be cold-starting.
-        const current = await loadUserWithRetry(justLoggedIn ? 4 : 0);
-        if (cancelled) return;
-        setUser(current);
-        setStatus(current ? 'signedIn' : 'signedOut');
-      } catch {
-        if (cancelled) return;
-        setUser(null);
-        setStatus('signedOut');
-      }
+      const current = await loadUserWithRetry(justLoggedIn ? 3 : 0);
+      if (cancelled) return;
+      setUser(current);
+      setStatus(current ? 'signedIn' : 'signedOut');
     }
 
     void loadSession();

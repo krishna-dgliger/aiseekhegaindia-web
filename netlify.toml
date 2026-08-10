@@ -7,3 +7,17 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Proxy API + OAuth through the Netlify host so the session cookie is first-party.
+# Without this, browsers block the cookie set on *.onrender.com when the site is on *.netlify.app.
+[[redirects]]
+  from = "/api/*"
+  to = "https://aiseekhegaindia-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/auth/*"
+  to = "https://aiseekhegaindia-backend.onrender.com/auth/:splat"
+  status = 200
+  force = true

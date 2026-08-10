@@ -5,12 +5,13 @@ Next.js App Router + custom MDX docs site for AISeekhegaIndia.
 ## Setup
 
 ```bash
-cp .env.example .env.local   # points at the Render API by default
+cp .env.example .env.local
+# local: NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
 npm install
 npm run dev
 ```
 
-Auth calls `NEXT_PUBLIC_API_BASE_URL` (default deploy: `https://aiseekhegaindia-backend.onrender.com`).
+On Netlify, leave `NEXT_PUBLIC_API_BASE_URL` empty — `/api` and `/auth` are proxied to Render (same-origin cookies).
 
 ## Scripts
 
